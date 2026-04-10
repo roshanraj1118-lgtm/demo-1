@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Quick Sort Visualization</title>
+  <style>
+    body {
+      background: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: white;
+      font-family: Arial;
+    }
+
+    #container {
+      display: flex;
+      align-items: flex-end;
+      height: 400px;
+      margin-top: 20px;
+    }
+
+    .bar {
+      width: 8px;
+      margin: 0 1px;
+      background: cyan;
+    }
+
+    .active {
+      background: red !important;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: cyan;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Quick Sort Visualization</h2>
+<button onclick="startSort()">Start Sorting</button>
+<div id="container"></div>
+
+<script>
+const container = document.getElementById("container");
+let bars = [];
+
+function createBars() {
+  container.innerHTML = "";
+  bars = [];
+  for (let i = 0; i < 80; i++) {
+    let value = Math.floor(Math.random() * 350) + 20;
+    bars.push(value);
+
+    let bar = document.createElement("div");
+    bar.classList.add("bar");
+    bar.style.height = value + "px";
+    container.appendChild(bar);
+  }
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function swap(i, j) {
+  let elements = document.getElementsByClassName("bar");
+
+  elements[i].classList.add("active");
+  elements[j].classList.add("active");
+
+  await sleep(50);
+
+  let temp = bars[i];
+  bars[i] = bars[j];
+  bars[j] = temp;
+
+  elements[i].style.height = bars[i] + "px";
+  elements[j].style.height = bars[j] + "px";
+
+  elements[i].classList.remove("active");
+  elements[j].classList.remove("active");
+}
+
+async function partition(low, high) {
+  let pivot = bars[high];
+  let i = low - 1;
+
+  for (let j = low; j < high; j++) {
+    if (bars[j] < pivot) {
+      i++;
+      await swap(i, j);
+    }
+  }
+  await swap(i + 1, high);
+  return i + 1;
+}
+
+async function quickSort(low, high) {
+  if (low < high) {
+    let pi = await partition(low, high);
+    await quickSort(low, pi - 1);
+    await quickSort(pi + 1, high);
+  }
+}
+
+async function startSort() {
+  await quickSort(0, bars.length - 1);
+}
+
+createBars();
+</script>
+
+</body>
+</html>
